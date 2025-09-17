@@ -209,7 +209,33 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    const strategyName = `replitauth:${req.hostname}`;
+    // Debug log to see what hostname we're getting
+    console.log("Login request - req.hostname:", req.hostname);
+    console.log("Login request - req.headers.host:", req.headers.host);
+    console.log("Login request - req.get('host'):", req.get('host'));
+    console.log("Login request - req.headers.origin:", req.headers.origin);
+    console.log("Login request - req.headers.referer:", req.headers.referer);
+    
+    // Check if the request is coming through a public Replit domain
+    const origin = req.headers.origin || req.headers.referer || '';
+    const domains = process.env.REPLIT_DOMAINS!.split(",");
+    
+    // Use production domain strategy if request comes from public domain
+    const isFromPublicDomain = domains.some(domain => origin.includes(domain));
+    
+    let strategyName: string;
+    if (isFromPublicDomain) {
+      const publicDomain = domains.find(domain => origin.includes(domain));
+      strategyName = `replitauth:${publicDomain}`;
+      console.log("Using PUBLIC domain strategy:", strategyName);
+    } else {
+      // Use localhost strategy for local development
+      const host = req.get('host') || req.hostname;
+      const hostWithoutPort = host.split(':')[0];
+      strategyName = `replitauth:${hostWithoutPort}`;
+      console.log("Using LOCAL strategy:", strategyName);
+    }
+    
     passport.authenticate(strategyName, {
       prompt: "login consent",
       scope: ["openid", "email", "profile"],
@@ -217,7 +243,33 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
-    const strategyName = `replitauth:${req.hostname}`;
+    // Debug log to see what hostname we're getting
+    console.log("Callback request - req.hostname:", req.hostname);
+    console.log("Callback request - req.headers.host:", req.headers.host);
+    console.log("Callback request - req.get('host'):", req.get('host'));
+    console.log("Callback request - req.headers.origin:", req.headers.origin);
+    console.log("Callback request - req.headers.referer:", req.headers.referer);
+    
+    // Check if the request is coming through a public Replit domain
+    const origin = req.headers.origin || req.headers.referer || '';
+    const domains = process.env.REPLIT_DOMAINS!.split(",");
+    
+    // Use production domain strategy if request comes from public domain
+    const isFromPublicDomain = domains.some(domain => origin.includes(domain));
+    
+    let strategyName: string;
+    if (isFromPublicDomain) {
+      const publicDomain = domains.find(domain => origin.includes(domain));
+      strategyName = `replitauth:${publicDomain}`;
+      console.log("Using PUBLIC domain callback strategy:", strategyName);
+    } else {
+      // Use localhost strategy for local development
+      const host = req.get('host') || req.hostname;
+      const hostWithoutPort = host.split(':')[0];
+      strategyName = `replitauth:${hostWithoutPort}`;
+      console.log("Using LOCAL callback strategy:", strategyName);
+    }
+    
     passport.authenticate(strategyName, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
