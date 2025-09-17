@@ -79,7 +79,7 @@ export function getSession() {
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+    createTableIfMissing: true, // Changed to true to auto-create sessions table
     ttl: sessionTtl,
     tableName: "sessions",
   });
@@ -94,7 +94,7 @@ export function getSession() {
     cookie: {
       httpOnly: true,
       secure: isProduction, // Only secure in production
-      sameSite: isProduction ? 'strict' : 'lax',
+      sameSite: 'lax', // Changed from 'strict' to 'lax' for OAuth compatibility
       maxAge: sessionTtl,
     },
   });
@@ -181,7 +181,7 @@ export async function setupAuth(app: Express) {
         userInfoURL: configuration.userinfo_endpoint || `${issuerUrl}/userinfo`,
         clientID: clientId,
         clientSecret: '',
-        callbackURL: `http://localhost:3000/api/callback`,
+        callbackURL: `http://localhost:5000/api/callback`,
         scope: ['openid', 'email', 'profile'],
       },
       async (issuer: string, sub: string, profile: any, jwtClaims: any, accessToken: string, refreshToken: string, params: any, done: AuthenticateCallback) => {
