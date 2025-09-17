@@ -4,7 +4,7 @@ import { Landing } from "./components/Landing";
 import { Community } from "./components/Community";
 import { ProfileBuilder } from "./components/ProfileBuilder";
 import { PathPicker } from "./components/PathPicker";
-import { Workspace } from "./components/Workspace";
+// import { Workspace } from "./components/Workspace"; // Temporarily commented out
 import { GlobalParticleSystem } from "./components/GlobalParticleSystem";
 import { ProfileProvider } from "./components/ProfileContext";
 import { useAuth } from "./hooks/useAuth";
@@ -94,9 +94,7 @@ export default function App() {
         return <PathPicker onSelectPath={handleSelectPath} />;
 
       case "workspace":
-        if (selectedPath) {
-          return <Workspace pathType={selectedPath} />;
-        }
+        // Temporarily return PathPicker until Workspace component is available
         return <PathPicker onSelectPath={handleSelectPath} />;
 
       default:

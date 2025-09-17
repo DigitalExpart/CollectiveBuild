@@ -40,12 +40,17 @@ const getOidcConfig = memoize(
         '' // No client secret for Replit Auth
       );
       
-      console.log("OIDC discovery successful:", {
+      console.log("OIDC discovery response:", {
         authorization_endpoint: configuration.authorization_endpoint,
         token_endpoint: configuration.token_endpoint,
         userinfo_endpoint: configuration.userinfo_endpoint,
         end_session_endpoint: configuration.end_session_endpoint,
       });
+      
+      // Check if essential endpoints are actually available
+      if (!configuration.authorization_endpoint || !configuration.token_endpoint) {
+        throw new Error("OIDC discovery returned invalid endpoints");
+      }
       
       return { configuration, clientId, issuerUrl };
     } catch (error) {
@@ -183,7 +188,7 @@ export async function setupAuth(app: Express) {
         userInfoURL: configuration.userinfo_endpoint || `${issuerUrl}/userinfo`,
         clientID: clientId,
         clientSecret: '',
-        callbackURL: `http://localhost:5000/api/callback`,
+        callbackURL: `http://localhost:3000/api/callback`,
         scope: ['openid', 'email', 'profile'],
         pkce: 'S256', // Enable PKCE with SHA256
         nonce: true,  // Additional security
@@ -231,6 +236,8 @@ export async function setupAuth(app: Express) {
       strategyName = `replitauth:${hostWithoutPort}`;
     }
     
+    console.log(`🔐 Login initiated with strategy: ${strategyName}, origin: ${origin}`);
+    
     passport.authenticate(strategyName, {
       prompt: "login consent",
       scope: ["openid", "email", "profile"],
@@ -238,6 +245,8 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
+    console.log(`🔄 OAuth callback received from: ${req.headers.origin || req.headers.referer || 'unknown'}`);
+    
     // Check if the request is coming through a public Replit domain
     const origin = req.headers.origin || req.headers.referer || '';
     const domains = process.env.REPLIT_DOMAINS!.split(",");
