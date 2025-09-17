@@ -10,7 +10,7 @@ export const queryClient = new QueryClient({
         return apiRequest(url, { signal });
       },
       staleTime: 2 * 60 * 1000, // 2 minutes
-      retry: (failureCount, error) => {
+      retry: (failureCount, error: any) => {
         // Don't retry on authentication errors
         if (error?.message?.includes("401")) {
           return false;
@@ -19,11 +19,7 @@ export const queryClient = new QueryClient({
       },
     },
     mutations: {
-      // Remove default mutationFn since each mutation should define its own
-      // mutationFn: async ({ url, options }: { url: string; options?: RequestInit }) => {
-      //   return apiRequest(url, options);
-      // },
-      retry: (failureCount, error) => {
+      retry: (failureCount, error: any) => {
         // Don't retry on authentication errors
         if (error?.message?.includes("401")) {
           return false;

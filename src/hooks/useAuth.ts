@@ -1,6 +1,6 @@
 // React hook for authentication state management
 import { useQuery } from "@tanstack/react-query";
-import type { User } from "@shared/schema";
+import type { User } from "../../shared/schema";
 
 interface AuthState {
   user: User | undefined;

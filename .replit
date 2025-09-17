@@ -55,12 +55,12 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 42207
-externalPort = 3000
+localPort = 37943
+externalPort = 3001
 
 [[ports]]
-localPort = 45345
-externalPort = 3001
+localPort = 42207
+externalPort = 3000
 
 [deployment]
 deploymentTarget = "static"

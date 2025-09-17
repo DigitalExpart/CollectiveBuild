@@ -7,6 +7,8 @@ import { PathPicker } from "./components/PathPicker";
 import { Workspace } from "./components/Workspace";
 import { GlobalParticleSystem } from "./components/GlobalParticleSystem";
 import { ProfileProvider } from "./components/ProfileContext";
+import { useAuth } from "./hooks/useAuth";
+import { redirectToLogin } from "./lib/authUtils";
 
 type AppState =
   | "landing"
@@ -20,6 +22,7 @@ type PathType =
   | "existing-idea";
 
 export default function App() {
+  const { user, isLoading, isAuthenticated } = useAuth();
   const [currentView, setCurrentView] =
     useState<AppState>("landing");
   const [selectedPath, setSelectedPath] =
@@ -71,8 +74,8 @@ export default function App() {
       case "landing":
         return (
           <Landing
-            onStartFree={handleStartFree}
-            onNavigateToWorkspace={handleDirectWorkspaceAccess}
+            onStartFree={isAuthenticated ? handleStartFree : redirectToLogin}
+            onNavigateToWorkspace={isAuthenticated ? handleDirectWorkspaceAccess : redirectToLogin}
           />
         );
 
