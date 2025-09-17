@@ -45,6 +45,22 @@ The workspace implements several sophisticated interactive components:
 - **Phase Management**: Structured development phases with progress tracking
 - **Real-time Collaboration**: Community widgets and expert matching
 
+## Authentication System
+
+Production-ready Replit Auth integration with full OAuth provider support:
+- **Multi-provider Support**: Google, GitHub, X (Twitter), Apple, and email/password login
+- **PKCE Security**: Full PKCE (Proof Key for Code Exchange) implementation with SHA256 for OAuth security compliance
+- **Dual-server Architecture**: Authentication Server (port 3000) and Development Server (port 5000) with Vite proxy
+- **Session Management**: PostgreSQL-backed sessions with secure cookie configuration and SameSite protection
+- **Join Request Workflows**: Complete collective membership and invitation system
+- **React Query Integration**: Client-side authentication hooks and utilities for efficient API state management
+
+Recent Updates (September 2025):
+- Fixed PKCE authentication requirement by switching to `@govtechsg/passport-openidconnect` with native PKCE support
+- Implemented origin detection logic for proper callback URL handling (public domain vs localhost)
+- Added comprehensive database schema for users, profiles, collectives, memberships, join_requests, and invitations
+- Configured secure production settings: SameSite cookies, CORS, authentication middleware
+
 ## Component Design System
 
 Built on Radix UI primitives with custom styling:

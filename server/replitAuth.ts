@@ -2,7 +2,7 @@
 import * as client from "openid-client";
 import { TokenSet } from "openid-client";
 import passport, { AuthenticateCallback } from "passport";
-import { Strategy } from "passport-openidconnect";
+import { Strategy } from "@govtechsg/passport-openidconnect";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
@@ -144,6 +144,8 @@ export async function setupAuth(app: Express) {
         clientSecret: '', // Replit Auth doesn't require a client secret
         callbackURL: `https://${domain}/api/callback`,
         scope: ['openid', 'email', 'profile'],
+        pkce: 'S256', // Enable PKCE with SHA256
+        nonce: true,  // Additional security
       },
       // Correct callback signature for passport-openidconnect:
       // (issuer, sub, profile, jwtClaims, accessToken, refreshToken, params, done)
@@ -183,6 +185,8 @@ export async function setupAuth(app: Express) {
         clientSecret: '',
         callbackURL: `http://localhost:5000/api/callback`,
         scope: ['openid', 'email', 'profile'],
+        pkce: 'S256', // Enable PKCE with SHA256
+        nonce: true,  // Additional security
       },
       async (issuer: string, sub: string, profile: any, jwtClaims: any, accessToken: string, refreshToken: string, params: any, done: AuthenticateCallback) => {
         try {
@@ -209,13 +213,6 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    // Debug log to see what hostname we're getting
-    console.log("Login request - req.hostname:", req.hostname);
-    console.log("Login request - req.headers.host:", req.headers.host);
-    console.log("Login request - req.get('host'):", req.get('host'));
-    console.log("Login request - req.headers.origin:", req.headers.origin);
-    console.log("Login request - req.headers.referer:", req.headers.referer);
-    
     // Check if the request is coming through a public Replit domain
     const origin = req.headers.origin || req.headers.referer || '';
     const domains = process.env.REPLIT_DOMAINS!.split(",");
@@ -227,13 +224,11 @@ export async function setupAuth(app: Express) {
     if (isFromPublicDomain) {
       const publicDomain = domains.find(domain => origin.includes(domain));
       strategyName = `replitauth:${publicDomain}`;
-      console.log("Using PUBLIC domain strategy:", strategyName);
     } else {
       // Use localhost strategy for local development
       const host = req.get('host') || req.hostname;
       const hostWithoutPort = host.split(':')[0];
       strategyName = `replitauth:${hostWithoutPort}`;
-      console.log("Using LOCAL strategy:", strategyName);
     }
     
     passport.authenticate(strategyName, {
@@ -243,13 +238,6 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
-    // Debug log to see what hostname we're getting
-    console.log("Callback request - req.hostname:", req.hostname);
-    console.log("Callback request - req.headers.host:", req.headers.host);
-    console.log("Callback request - req.get('host'):", req.get('host'));
-    console.log("Callback request - req.headers.origin:", req.headers.origin);
-    console.log("Callback request - req.headers.referer:", req.headers.referer);
-    
     // Check if the request is coming through a public Replit domain
     const origin = req.headers.origin || req.headers.referer || '';
     const domains = process.env.REPLIT_DOMAINS!.split(",");
@@ -261,13 +249,11 @@ export async function setupAuth(app: Express) {
     if (isFromPublicDomain) {
       const publicDomain = domains.find(domain => origin.includes(domain));
       strategyName = `replitauth:${publicDomain}`;
-      console.log("Using PUBLIC domain callback strategy:", strategyName);
     } else {
       // Use localhost strategy for local development
       const host = req.get('host') || req.hostname;
       const hostWithoutPort = host.split(':')[0];
       strategyName = `replitauth:${hostWithoutPort}`;
-      console.log("Using LOCAL callback strategy:", strategyName);
     }
     
     passport.authenticate(strategyName, {

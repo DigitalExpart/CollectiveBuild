@@ -3,6 +3,7 @@
       "version": "0.1.0",
       "private": true,
       "dependencies": {
+            "@govtechsg/passport-openidconnect": "^1.0.3",
             "@neondatabase/serverless": "^1.0.1",
             "@radix-ui/react-accordion": "^1.2.3",
             "@radix-ui/react-alert-dialog": "^1.1.6",
@@ -55,7 +56,6 @@
             "openai": "^5.20.3",
             "openid-client": "^6.8.0",
             "passport": "^0.7.0",
-            "passport-openidconnect": "^0.1.2",
             "react": "^18.3.1",
             "react-day-picker": "^8.10.1",
             "react-dom": "^18.3.1",
