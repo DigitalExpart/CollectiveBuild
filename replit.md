@@ -111,4 +111,11 @@ Built on Radix UI primitives with custom styling:
 - **Drawer/Modal**: Vaul for mobile-friendly bottom sheets
 - **Resizable Panels**: React Resizable Panels for layout management
 
-The application is designed to be self-contained with all major functionality built-in, requiring no external APIs or databases for core operation, though it's architected to easily integrate with backend services for user persistence and real-time collaboration features.
+## GitHub Transfer Note (January 2026)
+- The project is ready for GitHub transfer.
+- **Manual Transfer Recommendation**: Since the GitHub connector was dismissed, use the manual transfer method:
+  1. Create a new repository on GitHub.
+  2. Use the Replit Git interface or bash to link the repository: `git remote add origin <your-github-repo-url>`.
+  3. Push changes: `git push -u origin main`.
+- **Secrets Management**: Sensitive keys (like `SESSION_SECRET`, `DATABASE_URL`, `OPENAI_API_KEY`) must be configured as GitHub Actions Secrets if using CI/CD, or as environment variables in your deployment environment.
+- **Database**: Ensure the PostgreSQL connection string is updated for the target environment.
